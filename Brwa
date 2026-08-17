@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRWA SHOP - قەرزی دووکان</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, Tahoma, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: #17202a;
+}
+
+header {
+  background: #111827;
+  color: white;
+  padding: 22px 16px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 27px;
+}
+
+header p {
+  margin: 7px 0 0;
+  color: #cbd5e1;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 16px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card {
+  background: white;
+  padding: 18px 10px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 3px 12px rgba(0,0,0,.07);
+}
+
+.card .number {
+  font-size: 24px;
+  font-weight: bold;
+  color: #2563eb;
+  margin-bottom: 5px;
+}
+
+.card small {
+  color: #64748b;
+}
+
+.box {
+  background: white;
+  padding: 18px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.07);
+}
+
+.box h2 {
+  margin-top: 0;
+  font-size: 21px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus, textarea:focus {
+  border-color: #2563eb;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 17px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.add-btn {
+  width: 100%;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+}
+
+.search {
+  margin-bottom: 15px;
+}
+
+.customer {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 15px;
+  margin-bottom: 12px;
+  background: #fafafa;
+}
+
+.customer h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  font-size: 15px;
+}
+
+.debt {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+.paid {
+  color: #16a34a;
+  font-weight: bold;
+}
+
+.actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.delete {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.pay {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.empty {
+  text-align: center;
+  color: #64748b;
+  padding: 20px;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 25px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cards .card:last-child {
+    grid-column: span 2;
+  }
+
+  .info {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>BRWA SHOP</h1>
+  <p>سیستەمی بەڕێوەبردنی قەرزی دووکان</p>
+</header>
+
+<div class="container">
+
+  <div class="cards">
+    <div class="card">
+      <div class="number" id="customerCount">0</div>
+      <small>کڕیار</small>
+    </div>
+
+    <div class="card">
+      <div class="number" id="totalDebt">0</div>
+      <small>کۆی قەرزی ماوە</small>
+    </div>
+
+    <div class="card">
+      <div class="number" id="totalPaid">0</div>
+      <small>کۆی پارەی دراو</small>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>➕ زیادکردنی کڕیار</h2>
+
+    <input id="name" type="text" placeholder="ناوی کڕیار">
+
+    <input id="phone" type="tel" placeholder="ژمارەی مۆبایل">
+
+    <input id="debt" type="number" placeholder="بڕی قەرز">
+
+    <textarea id="note" rows="3" placeholder="تێبینی..."></textarea>
+
+    <button class="add-btn" onclick="addCustomer()">
+      زیادکردنی کڕیار
+    </button>
+  </div>
+
+  <div class="box">
+    <h2>🔎 گەڕان بەدوای کڕیار</h2>
+
+    <input
+      class="search"
+      id="search"
+      type="text"
+      placeholder="ناوی کڕیار یان ژمارەی مۆبایل..."
+      oninput="displayCustomers()"
+    >
+
+    <div id="customers"></div>
+  </div>
+
+</div>
+
+<footer>
+  BRWA SHOP © 2026
+</footer>
+
+<script>
+
+let customers = JSON.parse(localStorage.getItem("brwaCustomers")) || [];
+
+function saveData() {
+  localStorage.setItem("brwaCustomers", JSON.stringify(customers));
+}
+
+function addCustomer() {
+
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const debt = Number(document.getElementById("debt").value);
+  const note = document.getElementById("note").value.trim();
+
+  if (!name) {
+    alert("تکایە ناوی کڕیار بنووسە");
+    return;
+  }
+
+  if (!debt || debt <= 0) {
+    alert("تکایە بڕی قەرز بنووسە");
+    return;
+  }
+
+  const customer = {
+    id: Date.now(),
+    name: name,
+    phone: phone,
+    debt: debt,
+    paid: 0,
+    note: note,
+    date: new Date().toLocaleDateString("ku-IQ")
+  };
+
+  customers.push(customer);
+
+  saveData();
+
+  document.getElementById("name").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("debt").value = "";
+  document.getElementById("note").value = "";
+
+  displayCustomers();
+}
+
+function addPayment(id) {
+
+  const customer = customers.find(c => c.id === id);
+
+  if (!customer) return;
+
+  const amount = Number(
+    prompt(
+      "چەند پارەی لەم کڕیارە وەرگرتوویت؟\nقەرزی ماوە: " +
+      (customer.debt - customer.paid)
+    )
+  );
+
+  if (!amount || amount <= 0) return;
+
+  if (amount > customer.debt - customer.paid) {
+    alert("بڕی پارە لە قەرزی ماوە زیاترە");
+    return;
+  }
+
+  customer.paid += amount;
+
+  saveData();
+  displayCustomers();
+}
+
+function deleteCustomer(id) {
+
+  if (!confirm("دڵنیایت دەتەوێت ئەم کڕیارە بسڕیتەوە؟")) {
+    return;
+  }
+
+  customers = customers.filter(c => c.id !== id);
+
+  saveData();
+  displayCustomers();
+}
+
+function displayCustomers() {
+
+  const container = document.getElementById("customers");
+
+  const search =
+    document.getElementById("search").value
+    .toLowerCase()
+    .trim();
+
+  const filtered = customers.filter(c =>
+    c.name.toLowerCase().includes(search) ||
+    c.phone.toLowerCase().includes(search)
+  );
+
+  container.innerHTML = "";
+
+  if (filtered.length === 0) {
+    container.innerHTML =
+      '<div class="empty">هیچ کڕیارێک نەدۆزرایەوە</div>';
+  }
+
+  filtered.forEach(c => {
+
+    const remaining = c.debt - c.paid;
+
+    const div = document.createElement("div");
+
+    div.className = "customer";
+
+    div.innerHTML = `
+      <h3>👤 ${escapeHtml(c.name)}</h3>
+
+      <div class="info">
+        <div>📱 ${escapeHtml(c.phone || "نییە")}</div>
+        <div>📅 ${c.date}</div>
+
+        <div>💰 قەرزی سەرەتایی: ${formatMoney(c.debt)}</div>
+
+        <div class="paid">
+          💵 پارەی دراو: ${formatMoney(c.paid)}
+        </div>
+
+        <div class="debt">
+          🔴 قەرزی ماوە: ${formatMoney(remaining)}
+        </div>
+
+        <div>
+          📝 ${escapeHtml(c.note || "تێبینی نییە")}
+        </div>
+      </div>
+
+      <div class="actions">
+
+        ${
+          remaining > 0
+          ? `<button class="pay" onclick="addPayment(${c.id})">
+              💵 وەرگرتنی پارە
+            </button>`
+          : `<button class="pay" disabled>
+              ✅ قەرز تەواو بوو
+            </button>`
+        }
+
+        <button class="delete" onclick="deleteCustomer(${c.id})">
+          🗑️ سڕینەوە
+        </button>
+
+      </div>
+    `;
+
+    container.appendChild(div);
+  });
+
+  updateStats();
+}
+
+function updateStats() {
+
+  document.getElementById("customerCount").textContent =
+    customers.length;
+
+  const totalDebt = customers.reduce(
+    (sum, c) => sum + (c.debt - c.paid),
+    0
+  );
+
+  const totalPaid = customers.reduce(
+    (sum, c) => sum + c.paid,
+    0
+  );
+
+  document.getElementById("totalDebt").textContent =
+    formatMoney(totalDebt);
+
+  document.getElementById("totalPaid").textContent =
+    formatMoney(totalPaid);
+}
+
+function formatMoney(number) {
+  return new Intl.NumberFormat("ku-IQ").format(number);
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+displayCustomers();
+
+</script>
+
+</body>
+</html>
